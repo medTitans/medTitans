@@ -1,11 +1,11 @@
-# Medora 0.3 · Gjinekologji dhe obstetrikë
+# Medora 0.4 · Gjinekologji dhe obstetrikë
 
 Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
 
 ## Prova
 1. Zgjidh pacienten nga Sot ose regjistro një paciente prove.
 2. Hap vizitën dhe zgjidh specialitetin. Plotëso të dhënat e vizitës, shkruaj diagnozën lirisht, pastaj shtyp Gjenero raportin.
-3. Rishiko dhe finalizo. Rihap raportin për Printo / PDF. Zgjidh A4, shkallën 100%, pa tituj ose fundfaqe të shfletuesit. Kontrollo numrin e faqeve në dialogun e printimit.
+3. Shtyp Printo në parapamje për printim ose PDF. Para finalizimit kopja shënohet DRAFT. Printimi nuk e finalizon raportin. Zgjidh A4, shkallën 100%, pa tituj ose fundfaqe të shfletuesit. Kontrollo numrin e faqeve në dialogun e printimit.
 4. Financat regjistrojnë pagesa për raportet e finalizuara. Eksporti CSV është orientues dhe nuk zëvendëson faturimin.
 5. Kopjet eksportojnë JSON të paenkriptuar. Importo vetëm kopjet e tua. Ruajtja lokale i përket shfletuesit, adresës dhe pajisjes aktuale. Një skedë pune në një kohë. Mos përdor të dhëna reale.
 

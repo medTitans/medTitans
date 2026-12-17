@@ -1,4 +1,4 @@
-# Medora 0.4 · Gjinekologji dhe obstetrikë
+# Medora 0.5 · Gjinekologji dhe obstetrikë
 
 Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
 
@@ -18,3 +18,5 @@ Për një projekt bosh, apliko migration.sql vetëm një herë. Krijo një përd
 
 ## Raporti A4
 Rubrikat e plotësuara shpërndahen në hapësirën e lirë të faqes. Analizat dhe rezultatet shfaqen horizontalisht me presje. Për barnat përdor Enter për secilin element. Përdor «Ndaj listën» për të parë e korrigjuar ndarjen sipas presjeve para ruajtjes. Te terapia, në parapamje ndarja është automatike kur pas presjes vjen një shkurtim i njohur me pikë si Tbl. ose Caps. Kontrollo gjithmonë parapamjen para finalizimit.
+
+Vendi i klinikës konfigurohet te Cilësimet dhe shfaqet poshtë datës në raport.

@@ -1,4 +1,4 @@
-# Medora 0.6 · Gjinekologji dhe obstetrikë
+# Medora 0.7 · Gjinekologji dhe obstetrikë
 
 Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
 
@@ -22,3 +22,5 @@ Rubrikat e plotësuara shpërndahen në hapësirën e lirë të faqes. Analizat 
 Vendi i klinikës konfigurohet te Cilësimet dhe shfaqet poshtë datës në raport.
 
 Raportet e reja obstetrike përfshijnë automatikisht kufizimet e ekografisë dhe këshillën për ndjekje. Përjashtimi vlen vetëm për vizitën përkatëse. Raportet e finalizuara ruajnë tekstin e tyre. Referencë https://www.nhs.uk/pregnancy/your-pregnancy-care/20-week-scan/
+
+Zgjidh skemën e dokumentuar për përqindjen e zbulimit. Burimi Cochrane CD014715 (2024).

@@ -1,0 +1,17 @@
+# Medora 0.1 · Gjinekologji dhe obstetrikë
+
+Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
+
+## Prova
+1. Zgjidh pacienten nga Sot ose regjistro një paciente prove.
+2. Hap vizitën dhe zgjidh specialitetin. Plotëso të dhënat e vizitës, shkruaj diagnozën lirisht, pastaj shtyp Gjenero raportin.
+3. Rishiko dhe finalizo. Rihap raportin për Printo / PDF. Zgjidh A4, shkallën 100%, pa tituj ose fundfaqe të shfletuesit. Kontrollo numrin e faqeve në dialogun e printimit.
+4. Financat regjistrojnë pagesa për raportet e finalizuara. Eksporti CSV është orientues dhe nuk zëvendëson faturimin.
+5. Kopjet eksportojnë JSON të paenkriptuar. Importo vetëm kopjet e tua. Ruajtja lokale i përket shfletuesit, adresës dhe pajisjes aktuale. Një skedë pune në një kohë. Mos përdor të dhëna reale.
+
+## Ndërtimi opsional me katalogë
+Me Python 3.10+ vendos paketën private Klinika_2026-12-17.zip pranë build.py dhe ekzekuto python build.py. Hap dist/index.html. Verifiko licencat, versionet dhe përkthimet para çdo përdorimi. Mos publiko paketën ose rezultatin me katalogë pa leje. Katalogu i barnave është listë çmimesh, pa kontroll të autorizimit, dozave ose ndërveprimeve. Kërkimi ICD-10 përdor emërtime anglisht dhe vetëm disa shembuj latinisht.
+Testet e logjikës me simulim të ndërfaqes përdorin Node 24 dhe komandën node test.cjs ose node test.cjs dist/index.html. Testo veçmas paraqitjen dhe printimin fizik.
+
+## Kopje prove opsionale në Supabase
+Për një projekt bosh, apliko migration.sql vetëm një herë. Krijo një përdorues prove te Authentication > Users. Skedari lokal config.json merr fushat url dhe key (vetëm çelësi publishable). Mos përdor çelës administrativ. Ndërtimi e përfshin këtë konfigurim në faqen private. Hyrja te Kopjet përdor llogarinë e provës të aplikacionit. Ngarkimi manual zëvendëson kopjen e përdoruesit. Rikthimi zëvendëson gjendjen lokale. Ky mekanizëm nuk siguron sinkronizim shumëpërdorues, kontroll rolesh, auditim apo siguri klinike. Për përdorim jashtë provës duhen vlerësime dhe kontrolle shtesë.

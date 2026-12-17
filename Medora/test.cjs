@@ -8,7 +8,7 @@ let patient=db.p[0],pid=patient.id
 start(pid,db.a[0].id)
 $('kind').value='Obstetrikë';$('t4').value='Diagnoza test <X>';$('t5').value='Tekst demonstrues';sync()
 assert.equal(JSON.parse(localStorage[key]).r[0].txt[4],$('t4').value)
-let draft=current;preview(draft)
+db.cfg.place='Kijevë';let draft=current;preview(draft)
 assert.ok($('paper').innerHTML.includes('&lt;X&gt;'))
 assert.ok($('paper').innerHTML.includes('>Printo</button>'))
 assert.equal($('printReport').disabled,false)
@@ -20,6 +20,10 @@ $('printReport').onclick();assert.equal(prints,2)
 assert.equal(db.a[0].status,'Përfunduar')
 patient.name='E ndryshuar'
 assert.equal(draft.patient.name,'Arta Demo')
+db.cfg.place='Pejë'
+assert.ok(reportHTML(draft).includes(date(draft.day)+'<br>Kijevë'))
+assert.ok(reportHTML({...draft,config:db.cfg}).includes(date(draft.day)+'<br>Pejë'))
+assert.ok(!reportHTML({...draft,config:{...db.cfg,place:''}}).includes(date(draft.day)+'<br>'))
 for(let i=0;i<10;i++)$('t'+i).value=''
 start(pid);assert.equal(current.txt[4],'');assert.equal(current.txt[5],'')
 $('sheet').scrollHeight=500;preview(current);assert.equal($('confirmReport').disabled,true);assert.equal($('printReport').disabled,true);$('printReport').onclick();assert.equal(prints,2)

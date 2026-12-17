@@ -1,6 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const source=fs.readFileSync(process.argv[2]||'index.html','utf8').split('<script>')[1].split('</script>')[0]
-let nodes={},document={body:{},querySelector:k=>document.getElementById(k),getElementById:k=>nodes[k]??={style:{},value:'',scrollHeight:90,clientHeight:200,clientWidth:200,scrollWidth:100,classList:{add(){}},showModal(){},close(){},querySelector(){return null}}},localStorage={getItem(){},setItem(k,v){this[k]=v}},confirm=()=>true,scrollTo=()=>{}
+let prints=0,window={print(){prints++}},nodes={},document={body:{},querySelector:k=>document.getElementById(k),getElementById:k=>nodes[k]??={style:{},value:'',scrollHeight:90,clientHeight:200,clientWidth:200,scrollWidth:100,classList:{add(){}},showModal(){},close(){},querySelector(){return null}}},localStorage={getItem(){},setItem(k,v){this[k]=v}},confirm=()=>true,scrollTo=()=>{}
+assert.ok(fs.readFileSync(process.argv[2]||'index.html','utf8').includes('#sheet .identity,#sheet .medical{display:grid;text-align:center;'))
 eval(source+`
 for(let i=0;i<8;i++)page(i)
 let patient=db.p[0],pid=patient.id
@@ -9,13 +10,19 @@ $('kind').value='Obstetrikë';$('t4').value='Diagnoza test <X>';$('t5').value='T
 assert.equal(JSON.parse(localStorage[key]).r[0].txt[4],$('t4').value)
 let draft=current;preview(draft)
 assert.ok($('paper').innerHTML.includes('&lt;X&gt;'))
+assert.ok($('paper').innerHTML.includes('>Printo</button>'))
+assert.equal($('printReport').disabled,false)
+$('printReport').onclick();assert.equal(prints,1);assert.equal(draft.done,false)
+assert.ok($('paper').innerHTML.includes('DRAFT ·'))
 $('confirmReport').onclick();assert.ok(draft.done)
+assert.ok(!$('paper').innerHTML.includes('DRAFT ·'))
+$('printReport').onclick();assert.equal(prints,2)
 assert.equal(db.a[0].status,'Përfunduar')
 patient.name='E ndryshuar'
 assert.equal(draft.patient.name,'Arta Demo')
 for(let i=0;i<10;i++)$('t'+i).value=''
 start(pid);assert.equal(current.txt[4],'');assert.equal(current.txt[5],'')
-$('sheet').scrollHeight=500;preview(current);assert.equal($('confirmReport').disabled,true)
+$('sheet').scrollHeight=500;preview(current);assert.equal($('confirmReport').disabled,true);assert.equal($('printReport').disabled,true);$('printReport').onclick();assert.equal(prints,2)
 for(let i=0;i<8;i++)page(i)
 assert.deepEqual(linesForPrint('Caps.Neogravigill s.1x1, Tbl.Utrogestan a 200 mg',5),['Caps.Neogravigill s.1x1','Tbl.Utrogestan a 200 mg'])
 assert.deepEqual(linesForPrint('A 0,5 mg, B 1,25 mg',0),['A 0,5 mg, B 1,25 mg'])

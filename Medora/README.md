@@ -1,4 +1,4 @@
-# Medora 0.1 · Gjinekologji dhe obstetrikë
+# Medora 0.2 · Gjinekologji dhe obstetrikë
 
 Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
 
@@ -15,3 +15,6 @@ Testet e logjikës me simulim të ndërfaqes përdorin Node 24 dhe komandën nod
 
 ## Kopje prove opsionale në Supabase
 Për një projekt bosh, apliko migration.sql vetëm një herë. Krijo një përdorues prove te Authentication > Users. Skedari lokal config.json merr fushat url dhe key (vetëm çelësi publishable). Mos përdor çelës administrativ. Ndërtimi e përfshin këtë konfigurim në faqen private. Hyrja te Kopjet përdor llogarinë e provës të aplikacionit. Ngarkimi manual zëvendëson kopjen e përdoruesit. Rikthimi zëvendëson gjendjen lokale. Ky mekanizëm nuk siguron sinkronizim shumëpërdorues, kontroll rolesh, auditim apo siguri klinike. Për përdorim jashtë provës duhen vlerësime dhe kontrolle shtesë.
+
+## Raporti A4
+Rubrikat e plotësuara shpërndahen në hapësirën e lirë të faqes. Shtyp Enter për secilin element. Përdor «Ndaj listën» për të parë e korrigjuar ndarjen sipas presjeve para ruajtjes. Te terapia, në parapamje ndarja është automatike kur pas presjes vjen një shkurtim i njohur me pikë si Tbl. ose Caps. Kontrollo gjithmonë parapamjen para finalizimit.

@@ -2,7 +2,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const source=fs.readFileSync(process.argv[2]||'index.html','utf8').split('<script>')[1].split('</script>')[0]
 let prints=0,window={print(){prints++}},nodes={},document={body:{},querySelector:k=>document.getElementById(k),getElementById:k=>nodes[k]??={style:{},value:'',scrollHeight:90,clientHeight:200,clientWidth:200,scrollWidth:100,classList:{add(){}},showModal(){},close(){},querySelector(){return null}}},localStorage={getItem(){},setItem(k,v){this[k]=v}},confirm=()=>true,scrollTo=()=>{}
 assert.ok(fs.readFileSync(process.argv[2]||'index.html','utf8').includes('#sheet .identity,#sheet .medical{display:grid;text-align:center;'))
-eval(source+`
+let fetch
+eval(source.replace('/*CONFIG*/null','{url:"https://example.invalid",key:"fake"}')+`
 for(let i=0;i<8;i++)page(i)
 let patient=db.p[0],pid=patient.id
 start(pid,db.a[0].id)
@@ -58,4 +59,29 @@ assert.equal((clinicalHTML(['a','','b']).match(/class="entry"/g)||[]).length,2)
 const layout=reportHTML({...draft,v:['A','120/80','10.12','2','1','AB+','62']})
 assert.match(layout,/identity.*Emri dhe mbiemri.*Datëlindja.*Vendbanimi.*Profesioni.*medical .*Alergjitë.*TA:.*Grupi i gjakut.*Pesha.*obstetric.*MF:.*L:.*Ab:.*clinical.*signature/)
 assert.deepEqual(linesForPrint('CRP 2,5\\nHb 12,6',7),['CRP 2,5, Hb 12,6'])
-console.log('OK',catalog.icd.length,catalog.med.length)`)
+console.log('OK',catalog.icd.length,catalog.med.length)
+;(async()=>{
+const before=localStorage[key]
+let serverRows={},attempts=[],fail=false
+fetch=async(url,opt)=>{
+ const x=JSON.parse(opt.body)
+ if(url.includes('/auth/'))return {ok:true,json:async()=>({access_token:'fake',user:{id:'test'},expires_in:3600})}
+ if(!x.changes)return {ok:true,json:async()=>({rev:0,rows:serverRows})}
+ attempts.push(x)
+ if(fail)throw Error()
+ return {ok:true,json:async()=>({rev:x.expected+1})}
+}
+$('email9').value='test@example.invalid'
+await enter({preventDefault(){}})
+assert.ok(first);assert.equal(db.p.length,0);assert.match(main.innerHTML,/Regjistro ordinancën/)
+db.cfg.clinic='Test';db.cfg.doc='Dr. Test';save();assert.equal(stored,false);await flush()
+assert.ok(stored&&!first);assert.equal(rev,1);assert.equal(attempts[0].changes[0].kind,'cfg')
+db.p.push({name:'Demo',id:'123'});fail=true;save();await flush();assert.equal(stored,false)
+db.p[0].name='Demo 2';fail=false;await flush();assert.equal(rev,3)
+assert.equal(attempts[1].request_id,attempts[2].request_id)
+assert.equal(attempts[3].changes[0].data.name,'Demo 2')
+assert.equal(localStorage[key],before)
+clearTimeout(delay);clearTimeout(refreshTimer);clearTimeout(idle);clearTimeout(timer)
+console.log('Cloud simulation OK')
+})().catch(err=>{console.error(err);process.exit(1)})
+`)

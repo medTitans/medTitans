@@ -18,6 +18,16 @@ assert.ok(reportHTML({...draft,note:'Tekst personal'}).includes('Tekst personal'
 assert.ok($('paper').innerHTML.includes('>Printo</button>'))
 assert.equal($('printReport').disabled,false)
 $('printReport').onclick();assert.equal(prints,1);assert.equal(draft.done,false)
+assert.equal($('printHelp').hidden,false)
+window.top={}
+let calls=0,markup=''
+window.open=()=>({document:{open(){},write(html){markup=html},close(){},images:[],getElementById(){return {}}},focus(){},print(){calls++}})
+$('sheet').outerHTML='<section id="sheet">DEMO</section>'
+$('printReport').onclick();assert.equal(calls,1);assert.ok(markup.includes('DEMO'));assert.ok(!markup.includes('confirmReport'))
+window.open=()=>null
+$('printReport').onclick();assert.equal(prints,2)
+prints=1;delete window.top
+
 assert.ok($('paper').innerHTML.includes('DRAFT ·'))
 $('confirmReport').onclick();assert.ok(draft.done)
 assert.ok(!$('paper').innerHTML.includes('DRAFT ·'))

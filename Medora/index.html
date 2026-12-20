@@ -39,15 +39,56 @@
 @media print{#sheet{height:296mm}#paper{max-width:none}}
 [hidden]{display:none!important}#login9::backdrop{background:#102e47}#login9{padding:36px;width:min(480px,96vw)}#bar9{text-align:right;background:white;padding:6px 3%;font-size:14px}#bar9 button{padding:6px 10px}body.visit:has(#bar9:not([hidden])) main{height:calc(100dvh - 48px)}#msg9{color:#952820}#status9{font-weight:600}#login9 h1{margin:12px 0}
 </style>
-<dialog id="login9"><form onsubmit="enter(event)"><b style="color:#087671;font-size:24px">✚ Medora</b><h1>Hyr në ordinancë</h1><p>Në hyrjen e parë regjistron ordinancën dhe logon. Më vonë mund t’i ndryshosh te Cilësimet.</p><label>Emaili i pronarit<input id="email9" type=email required autocomplete=username></label><p><label>Fjalëkalimi<input type=password id="pass9" required autocomplete=current-password></label></p><p role=status id=msg9></p><button class=main id=enter9>Hyr me Supabase</button> <button type=button id=demo9 onclick="demo()">Provo demonstrimin</button><p class=sub>v0.12 · Në verifikim. Përdor vetëm të dhëna fiktive.</p></form></dialog>
+<dialog id="login9"><form onsubmit="enter(event)"><b style="color:#087671;font-size:24px">✚ Medora</b><h1>Hyr në ordinancë</h1><p>Në hyrjen e parë regjistron ordinancën dhe logon. Më vonë mund t’i ndryshosh te Cilësimet.</p><label>Emaili i pronarit<input id="email9" type=email required autocomplete=username></label><p><label>Fjalëkalimi<input type=password id="pass9" required autocomplete=current-password></label></p><p role=status id=msg9></p><button class=main id=enter9>Hyr me Supabase</button> <button type=button id=demo9 onclick="demo()">Provo demonstrimin</button><p class=sub>v0.13 · Në verifikim. Përdor vetëm të dhëna fiktive.</p></form></dialog>
 <div hidden id=bar9><span id=status9 role=status>Lidhur me Supabase</span> <button hidden id=retry9 onclick="flush()">Riprovo</button> <button onclick="lock()">Kyç ekranin</button> <button onclick="leave()">Dil</button></div>
 <nav></nav><main></main><dialog id="box"></dialog><dialog id="paper"></dialog><div id="notice" hidden></div>
 <script>
 const catalog=/*DATA*/{icd:[],med:[],town:[]},server=/*CONFIG*/null
-const $=i=>document.getElementById(i),main=document.querySelector('main'),nav=document.querySelector('nav'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),date=s=>(s||'').split('-').reverse().join('.'),uid=()=>crypto.getRandomValues(new Uint32Array(3)).join(''),clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>Number(n).toFixed(2)+' €'
+const $=i=>document.getElementById(i),main=document.querySelector('main'),nav=document.querySelector('nav'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),date=s=>(s||'').split('-').reverse().join('/'),uid=()=>crypto.getRandomValues(new Uint32Array(3)).join(''),clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),money=n=>Number(n).toFixed(2)+' €'
+function isoDate(value){
+ let m=/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(value.trim())
+ if(!m||m[3]==='0000')return ''
+ let iso=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')
+ let t=new Date(iso+'T00:00:00Z')
+ return !isNaN(t)&&t.toISOString().slice(0,10)===iso?iso:''
+}
+function datesIn(text){
+ return String(text||'').replace(/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4})\b/g,x=>{
+ let iso=isoDate(/^\d{4}/.test(x)?date(x):x)
+ return iso?date(iso):x
+ })
+}
+function maskDate(e){
+ let el=e.target
+ if(el.value.includes('//'))el.value=el.value.replaceAll('//','/')
+ if(e.inputType?.startsWith('delete')||el.selectionStart!==el.value.length)return
+ if(/^\d{8}$/.test(el.value))el.value=el.value.replace(/^(..)(..)(....)$/,'$1/$2/$3')
+ if(/^\d\d(\/\d\d)?$/.test(el.value))el.value+='/'
+}
+function dateControl(label,id,value,filter=false){
+ return '<label>'+label+'<span style="display:flex;align-items:center;gap:4px"><input required type=text inputmode=numeric maxlength=10 style="min-width:8em;'+(filter?'width:9em;':'')+'" placeholder="dd/mm/yyyy" name="'+id+'" id="'+id+'" value="'+esc(date(value))+'" oninput="maskDate(event)" onchange="dateChanged(this,'+filter+')"><button type=button aria-label="Hap kalendarin" onclick="this.nextElementSibling.showPicker?.()">▦</button><input style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden=true type=date value="'+esc(value)+'" onchange="chooseDay(this,'+filter+')"></span></label>'
+}
+function chooseDay(el,filter){
+ if(!el.value)return
+ let t=el.parentElement.firstElementChild
+ t.value=date(el.value);dateChanged(t,filter)
+}
+function dateChanged(el,filter){
+ let d=isoDate(el.value)
+ if(!d){if(filter){alert('Përdor një datë të vlefshme dd/mm/yyyy.');el.value=date(day)}return}
+ el.value=date(d);el.parentElement.lastElementChild.value=d
+ if(filter){day=d;render()}
+}
+function changeMonth(el){
+ let [m,y]=el.value.split('/')
+ if(/^([0][1-9]|1[0-2])[/][0-9]{4}$/.test(el.value))month=y+'-'+m
+ else alert('Përdor muajin në formatin mm/yyyy.')
+ render()
+}
+
 const labels=['Sot','Pacientet','Terminet','Raportet','Financat','Statistikat','Preferencat','Cilësimet'],paths=['M3 10L12 3L21 10V21H3ZM9 21V14H15V21','M16 21V18Q16 14 9 14T2 18V21M9 11A4 4 0 1 0 9 3A4 4 0 1 0 9 11M17 4Q23 7 17 11M18 14Q22 15 22 20','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7','M5 3H15L20 8V21H5ZM9 12H16M9 16H15M14 3V9H20','M4 6H21V20H4ZM4 6L17 2V6M21 12H14V16H21','M4 20V12M11 20V4M18 20V8M2 22H22','M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z','M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M10 15V21','M9 3Q9 2 11 2H13Q15 2 15 4V9H20Q22 9 22 11V13Q22 15 20 15H15V20Q15 22 13 22H11Q9 22 9 20V15H4Q2 15 2 13V11Q2 9 4 9H9Z']
 function icon(i){return '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="'+paths[i]+'"/></svg>'}
-const btn=(s,a,c='')=>'<button type=button class="'+c+'" onclick="'+esc(a)+'">'+esc(s)+'</button>',field=(s,k,v='',t='text',r=false)=>'<label>'+s+'<input id="'+k+'" name="'+k+'" type="'+t+'" value="'+esc(v)+'" '+(r?'required ':'')+(t==='number'?'step=".01" min="0"':'')+'></label>',opts=(a,v)=>a.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join(''),table=(h,a)=>a.length?'<div class=scroll><table><thead><tr>'+h.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+a.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class=sub>Asnjë regjistrim.</p>'
+const btn=(s,a,c='')=>'<button type=button class="'+c+'" onclick="'+esc(a)+'">'+esc(s)+'</button>',field=(s,k,v='',t='text',r=false)=>t==='date'?dateControl(s,k,v):'<label>'+s+'<input id="'+k+'" name="'+k+'" type="'+t+'" value="'+esc(v)+'" '+(r?'required ':'')+(t==='number'?'step=".01" min="0"':'')+'></label>',opts=(a,v)=>a.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join(''),table=(h,a)=>a.length?'<div class=scroll><table><thead><tr>'+h.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+a.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class=sub>Asnjë regjistrim.</p>'
 let timer
 function tell(s){clearTimeout(timer);$('notice').textContent=s;$('notice').hidden=false;timer=setTimeout(()=>$('notice').hidden=true,3600)}
 function pop(s,h){$('box').innerHTML='<div class=row><h2>'+s+'</h2>'+btn('Mbyll ×','closeBox()','plain')+'</div>'+h;$('box').showModal()}
@@ -173,7 +214,7 @@ if(db.cfg.place===undefined)db.cfg.place=db.cfg.clinic==='Klinika Demo'?'Kijevë
 save()}
 function save(){if(session)return queue();try{localStorage.setItem(key,JSON.stringify(db));stored=true}catch{stored=false;tell('Ruajtja lokale dështoi. Eksporto kopjen para mbylljes.')}return stored}
 const person=id=>db.p.find(p=>p.id===id),report=id=>db.r.find(r=>r.id===id),age=p=>{let d=today();return +d.slice(0,4)-Number(p.dob.slice(0,4))-(d.slice(5)<p.dob.slice(5))},nameOf=p=>'<span class=avatar>'+esc(p.name.split(' ').map(w=>w[0]).join('').slice(0,2))+'</span><b>'+esc(p.name)+'</b>'
-function shell(v=false){document.body.className=v?'visit':'';nav.innerHTML='<b>'+icon(8)+'<span>Medora</span></b>'+labels.map((l,i)=>'<button title="'+l+'" aria-label="'+l+'" class="'+((v?3:tab)===i?'active':'')+'" onclick="page('+i+')">'+icon(i)+'<span>'+l+'</span></button>').join('')+'<div>'+esc(db.cfg.doc)+'<br>'+(session?'Supabase':'Demo')+' · v0.12</div>'}
+function shell(v=false){document.body.className=v?'visit':'';nav.innerHTML='<b>'+icon(8)+'<span>Medora</span></b>'+labels.map((l,i)=>'<button title="'+l+'" aria-label="'+l+'" class="'+((v?3:tab)===i?'active':'')+'" onclick="page('+i+')">'+icon(i)+'<span>'+l+'</span></button>').join('')+'<div>'+esc(db.cfg.doc)+'<br>'+(session?'Supabase':'Demo')+' · v0.13</div>'}
 function page(i=tab){
 tab=i;current=null;shell();main.innerHTML='<header><input type=search placeholder="Kërko pacienten sipas emrit, telefonit ose datëlindjes" oninput="search(this.value)">'+btn('＋ Paciente e re','editPatient()','main')+(session?'':btn('Kopjet','backups()')+btn('Hyr','location.reload()'))+'</header><span class=alert>'+(session?esc(db.cfg.clinic)+' · Në verifikim · Vetëm të dhëna fiktive':'DEMO · Vetëm të dhëna fiktive · Ruajtje lokale')+'</span><div id=body></div>'
 render();scrollTo(0,0)}
@@ -181,8 +222,8 @@ function cards(names,values){return '<div class=stats>'+names.map((n,i)=>'<div c
 function render(){
 let a=db.a.filter(a=>a.day===(tab===2?day:today())).sort((a,b)=>a.time.localeCompare(b.time)),drafts=db.r.filter(r=>!r.done),h='<h1>'+labels[tab]+'</h1>'
 if(tab===0||tab===2){
-if(!tab)h='<h1>Mirë se erdhët, '+esc(db.cfg.doc)+'</h1>'+new Date().toLocaleDateString('sq-AL',{dateStyle:'full'})+cards(['Termine sot','Në pritje','Përfunduar','Drafte'],[a.filter(x=>x.status!='Anuluar').length,a.filter(x=>x.status==='Në pritje').length,db.r.filter(r=>r.done&&r.day===today()).length,drafts.length])
-h+='<article><div class=row><h2>Pacientet e ditës</h2>'+(tab?'<input style="width:auto" type=date value="'+day+'" onchange="day=this.value||today();render()">':'')+btn('＋ Termin i ri','appointment()','main')+'</div>'+table('Ora|Pacientja|Mosha|Shërbimi|Statusi|Veprimi',a.map(x=>{let p=person(x.pid),r=db.r.find(r=>r.aid===x.id);return [esc(x.time),nameOf(p),age(p),esc(x.kind),btn(x.status,r?'openVisit("'+r.id+'")':'appointment("'+x.id+'")','pill '+(r?.done?'good':x.status==='Në pritje'?'alert':'')),r?btn(r.done?'Hap':'Vazhdo','openVisit("'+r.id+'")'):x.status==='Anuluar'?'—':btn('Fillo vizitën','start("'+p.id+'","'+x.id+'")','main')]}))+'</article>'
+if(!tab)h='<h1>Mirë se erdhët, '+esc(db.cfg.doc)+'</h1>'+date(today())+cards(['Termine sot','Në pritje','Përfunduar','Drafte'],[a.filter(x=>x.status!='Anuluar').length,a.filter(x=>x.status==='Në pritje').length,db.r.filter(r=>r.done&&r.day===today()).length,drafts.length])
+h+='<article><div class=row><h2>Pacientet e ditës</h2>'+(tab?dateControl('','filterDay',day,true):'')+btn('＋ Termin i ri','appointment()','main')+'</div>'+table('Ora|Pacientja|Mosha|Shërbimi|Statusi|Veprimi',a.map(x=>{let p=person(x.pid),r=db.r.find(r=>r.aid===x.id);return [esc(x.time),nameOf(p),age(p),esc(x.kind),btn(x.status,r?'openVisit("'+r.id+'")':'appointment("'+x.id+'")','pill '+(r?.done?'good':x.status==='Në pritje'?'alert':'')),r?btn(r.done?'Hap':'Vazhdo','openVisit("'+r.id+'")'):x.status==='Anuluar'?'—':btn('Fillo vizitën','start("'+p.id+'","'+x.id+'")','main')]}))+'</article>'
 if(drafts.length)h+='<article><h2>Raporte në punë</h2>'+historyList(drafts)+'</article>'
 }
 if(tab===1)h+='<article>'+people(db.p)+'</article>'
@@ -196,7 +237,7 @@ function people(a){return table('Pacientja|Datëlindja|Vendbanimi|Veprimet',a.ma
 function historyList(a){return a.slice().reverse().map(r=>'<div class="line row"><div><b>'+esc((r.patient||person(r.pid)).name)+'</b><br>'+date(r.day)+' · '+esc(r.kind)+'<br><small>'+esc(r.txt[4])+'</small></div>'+btn(r.done?'Hap raportin':'Vazhdo draftin','closeBox();openVisit("'+r.id+'")')+'</div>').join('')||'<small>Ende pa raporte.</small>'}
 function chart(id){let p=person(id);pop('Kartela','<h2>'+nameOf(p)+'</h2><p>'+[date(p.dob),p.town,p.job,p.phone].map(esc).join(' · ')+'</p>'+btn('Ndrysho','editPatient("'+id+'")')+btn('Termin','appointment(null,"'+id+'")')+btn('Vizitë e re','start("'+id+'")','main')+'<h3 style="margin-top:16px">Historiku</h3>'+historyList(db.r.filter(r=>r.pid===id)))}
 function form(title,html,fn){
-pop(title,'<form id=frm>'+html+'<p id=err class=alert hidden></p><br><button class=main>Ruaj</button></form>');$('frm').onsubmit=e=>{e.preventDefault();let error=fn(Object.fromEntries(new FormData(e.target)));if(typeof error==='string'){$('err').hidden=false;$('err').textContent=error}}}
+pop(title,'<form id=frm>'+html+'<p id=err class=alert hidden></p><br><button class=main>Ruaj</button></form>');$('frm').onsubmit=e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target));for(let k of ['dob','day'])if(k in o){o[k]=isoDate(o[k]);if(!o[k]){$('err').hidden=false;$('err').textContent='Data nuk është e vlefshme. Përdor dd/mm/yyyy.';return}}let error=fn(o);if(typeof error==='string'){$('err').hidden=false;$('err').textContent=error}}}
 function editPatient(id){let p=person(id)||{};form('Të dhënat e pacientes',field('Emri dhe mbiemri','name',p.name,'text',true)+field('Datëlindja','dob',p.dob,'date',true)+field('Vendbanimi','town',p.town).replace('<input','<input list=towns')+'<datalist id=towns>'+opts(catalog.town)+'</datalist>'+field('Profesioni','job',p.job)+field('Telefoni','phone',p.phone),o=>{
 o.name=o.name.trim();if(!o.name||o.dob>today())return 'Kontrollo emrin dhe datëlindjen.'
 if(db.p.some(x=>x.id!==id&&clean(o.name)===clean(x.name)&&x.dob===o.dob)&&!confirm('Ka një paciente me të njëjtin emër dhe datëlindje. Është person tjetër?'))return 'Kontrollo kartelën ekzistuese.'
@@ -223,16 +264,16 @@ function openVisit(id){
 let r=report(id);if(r.done)return preview(r)
 if(r.kind===types[1]&&r.note===oldNote)r.note=''
 current=r;shell(true);let p=person(r.pid),history=db.r.filter(x=>x.done&&x.pid===r.pid)
-main.innerHTML='<header>'+btn('← Sot','page(0)')+'<b>Vizitë · '+date(r.day)+'</b><select style="width:auto" id=kind>'+opts(types,r.kind)+'</select><span class=alert>'+(session?'Supabase':'Demo')+' · Të dhëna fiktive</span></header><article><div class=row><div>'+nameOf(p)+'</div><b>'+age(p)+' vjeç · '+date(p.dob)+'</b><span>'+esc(p.town)+' '+esc(p.job)+'</span>'+btn('Të dhënat e vizitës','detailsVisit()')+'</div><div class="row sub" style="margin-top:10px" id=summary></div></article><div class=work><article id=editor>'+sections.map((s,i)=>'<div class=field><div class=row><b>'+s+'</b><span>'+([4,5,6].includes(i)?btn(['Kërko ICD-10','＋ Shto bar','＋ Shto analiza'][i-4],'lookup('+i+')','plain'):'')+([6,7].includes(i)?'':btn('Ndaj listën','splitList('+i+')','plain'))+btn('☆ Preferencat','favorite('+i+',true)','plain')+'</span></div><textarea id=t'+i+' aria-label="'+s+'" placeholder="'+(i===4?'Shkruaj lirisht ose kërko me ICD-10':i===5?'Çdo bar në rresht të ri (Enter)':i===6?'Analizat të ndara me presje':'')+'">'+esc(r.txt[i])+'</textarea></div>').join('')+'<div id=echoBox class=field hidden><label><input type=checkbox id=includeEcho '+(r.includeEcho===false?'':'checked')+'> Kufizimet e ECHO-s dhe rekomandimi</label><select id=screening aria-label="Lloji i depistimit">'+opts(screening,screening[r.screening])+'</select><p id=echoPreview class=sub></p><small>Përqindjet janë vlerësime të zbulimit në popullatat e studiuara, me pasiguri. Zgjidh vetëm skemën e dokumentuar. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/14651858.CD014715.pub2">Cochrane 2024</a></small></div><details '+(r.note?'open':'')+'><summary>Shënime opsionale</summary><textarea id=note>'+esc(r.note)+'</textarea></details></article><div><article><h3>Historiku i vizitave</h3>'+historyList(history)+'</article><article><h3>Dokumentet</h3><small>Raportet e finalizuara mund t’i hapësh dhe printosh nga historiku.</small></article></div></div><footer><small id=saved></small><small id=count></small>'+btn('Ruaj draftin','sync()')+btn('Gjenero raportin →','preview(current)','main')+'</footer>'
+main.innerHTML='<header>'+btn('← Sot','page(0)')+'<b>Vizitë · '+date(r.day)+'</b><select style="width:auto" id=kind>'+opts(types,r.kind)+'</select><span class=alert>'+(session?'Supabase':'Demo')+' · Të dhëna fiktive</span></header><article><div class=row><div>'+nameOf(p)+'</div><b>'+age(p)+' vjeç · '+date(p.dob)+'</b><span>'+esc(p.town)+' '+esc(p.job)+'</span>'+btn('Të dhënat e vizitës','detailsVisit()')+'</div><div class="row sub" style="margin-top:10px" id=summary></div></article><div class=work><article id=editor>'+sections.map((s,i)=>'<div class=field><div class=row><b>'+s+'</b><span>'+([4,5,6].includes(i)?btn(['Kërko ICD-10','＋ Shto bar','＋ Shto analiza'][i-4],'lookup('+i+')','plain'):'')+([6,7].includes(i)?'':btn('Ndaj listën','splitList('+i+')','plain'))+btn('☆ Preferencat','favorite('+i+',true)','plain')+'</span></div><textarea id=t'+i+' aria-label="'+s+'" placeholder="'+(i===4?'Shkruaj lirisht ose kërko me ICD-10':i===5?'Çdo bar në rresht të ri (Enter)':i===6?'Analizat të ndara me presje':'')+'">'+esc(i===9?datesIn(r.txt[i]):r.txt[i])+'</textarea></div>').join('')+'<div id=echoBox class=field hidden><label><input type=checkbox id=includeEcho '+(r.includeEcho===false?'':'checked')+'> Kufizimet e ECHO-s dhe rekomandimi</label><select id=screening aria-label="Lloji i depistimit">'+opts(screening,screening[r.screening])+'</select><p id=echoPreview class=sub></p><small>Përqindjet janë vlerësime të zbulimit në popullatat e studiuara, me pasiguri. Zgjidh vetëm skemën e dokumentuar. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/14651858.CD014715.pub2">Cochrane 2024</a></small></div><details '+(r.note?'open':'')+'><summary>Shënime opsionale</summary><textarea id=note>'+esc(r.note)+'</textarea></details></article><div><article><h3>Historiku i vizitave</h3>'+historyList(history)+'</article><article><h3>Dokumentet</h3><small>Raportet e finalizuara mund t’i hapësh dhe printosh nga historiku.</small></article></div></div><footer><small id=saved></small><small id=count></small>'+btn('Ruaj draftin','sync()')+btn('Gjenero raportin →','preview(current)','main')+'</footer>'
 $('kind').onchange=sync;$('editor').oninput=sync;summary();sync()}
-function summary(){$('summary').innerHTML=vitals.map((s,i)=>'<span class="'+(!i?'alert':'')+'">'+s+' <b>'+esc(current.v[i]||'—')+'</b></span>').join('')}
+function summary(){$('summary').innerHTML=vitals.map((s,i)=>'<span class="'+(!i?'alert':'')+'">'+s+' <b>'+esc((i===2?datesIn(current.v[i]):current.v[i])||'—')+'</b></span>').join('')}
 function sync(){
 current.kind=$('kind').value;$('echoBox').hidden=current.kind!==types[1];current.includeEcho=$('includeEcho').checked!==false;current.screening=$('screening').selectedIndex||0;$('echoPreview').textContent=echoNotes[current.screening]||note;current.note=$('note').value;current.txt=sections.map((_,i)=>{let e=$('t'+i);e.style.height='auto';e.style.height=e.scrollHeight+3+'px';return e.value});$('saved').textContent=save()?(session?'Duke ruajtur…':'✓ Drafti u ruajt lokalisht'):'Nuk u ruajt';$('count').textContent='A4 · '+current.txt.join('').length+' shkronja'}
 function reuse(){let prev=db.r.filter(r=>r.pid===current.pid&&r.done).at(-1);for(let i of [0,3,4,5])if(prev.v[i]&&!$('v'+i).value)$('v'+i).value=prev.v[i]}
 
-function detailsVisit(){let prev=db.r.filter(r=>r.pid===current.pid&&r.done).at(-1);form('Të dhënat e vizitës',(prev?'<div class=line>Vizita e fundit · '+date(prev.day)+'<br>'+[0,3,4,5].map(i=>vitals[i]+' '+esc(prev.v[i]||'—')).join(' · ')+'<br>'+btn('Rikonfirmo dhe merr këto vlera','reuse()')+'</div>':'')+'<div class=grid>'+vitals.map((s,i)=>field(s,'v'+i,current.v[i])).join('')+field('Data e vizitës','day',current.day,'date',true)+'</div>',o=>{
+function detailsVisit(){let prev=db.r.filter(r=>r.pid===current.pid&&r.done).at(-1);form('Të dhënat e vizitës',(prev?'<div class=line>Vizita e fundit · '+date(prev.day)+'<br>'+[0,3,4,5].map(i=>vitals[i]+' '+esc(prev.v[i]||'—')).join(' · ')+'<br>'+btn('Rikonfirmo dhe merr këto vlera','reuse()')+'</div>':'')+'<div class=grid>'+vitals.map((s,i)=>field(i===2?s+' (dd/mm/yyyy)':s,'v'+i,i===2?datesIn(current.v[i]):current.v[i])).join('')+field('Data e vizitës','day',current.day,'date',true)+'</div>',o=>{
 if(o.day>today()||o.day<person(current.pid).dob)return 'Kontrollo datën e vizitës.'
-current.day=o.day;current.v=vitals.map((_,i)=>o['v'+i]);save();closeBox();openVisit(current.id)})}
+if(/^\s*\d{1,2}[./-]\d{1,2}[./-]\d{4}\s*$/.test(o.v2)&&!isoDate(o.v2))return 'Kontrollo datën e MF.';o.v2=datesIn(o.v2);current.day=o.day;current.v=vitals.map((_,i)=>o['v'+i]);save();closeBox();openVisit(current.id)})}
 function insert(i,x){let t=$('t'+i);t.value+=(t.value?([6,7].includes(i)?', ':'\n'):'')+x;sync();closeBox();t.focus()}
 function favorite(i,inVisit=false){
 form(sections[i],(inVisit?db.fav[i].map((s,j)=>btn(s,'insert('+i+',db.fav['+i+']['+j+'])')).join(''):'')+'<p>Ruaj tekst personal pa të dhëna identifikuese.</p><textarea required name=value></textarea>',o=>{if(!o.value.trim())return 'Shkruaj tekstin.';db.fav[i].push(o.value.trim());save();closeBox();if(!inVisit)render();else tell('U shtua te preferencat.')})}
@@ -240,10 +281,20 @@ function removeFav(i,j){db.fav[i].splice(j,1);save();render()}
 const labs=['Hemogrami','Glikemia','CRP','TSH','FT4','LH','FSH','Estradioli','Progesteroni','Prolaktina','β-hCG','Analiza e urinës','Urinokultura','Ferritina','Kreatinina','AST','ALT']
 const latin={'N91.2':'Amenorrhoea non specificata','N94.6':'Dysmenorrhoea non specificata','Z01.4':'Examinatio gynaecologica','N92.0':'Menorrhagia','D25.9':'Leiomyoma uteri','N97.9':'Sterilitas feminina','N76.0':'Vaginitis acuta'}
 let matches
-function lookup(i){let a=i===4?catalog.icd:i===5?catalog.med:labs;pop(sections[i],'<p class=sub>'+(!a.length?'Katalogu nuk është ngarkuar. Përdor shkrimin manual.':i===5?'Lista e çmimeve e MSH-së 01.12.2026 · Verifiko produktin dhe autorizimin. Plotëso manualisht udhëzimet.':i===4?'ICD-10 2019 · Disa formulime latine ilustruese. Verifiko tekstin.':'Lista e analizave')+'</p><input id=filter placeholder="Kërko…"><div id=results></div>')
-function update(){let q=clean($('filter').value);matches=a.filter(x=>clean(x+' '+(latin[x.split(' ')[0]]||'')).includes(q)).slice(0,30);$('results').innerHTML=matches.map((x,j)=>btn(x,'pick('+i+','+j+')')).join('')||'Nuk ka rezultate.'}
+function lookup(i){let a=i===4?catalog.icd:i===5?catalog.med:labs;pop(sections[i],'<p class=sub>'+(!a.length?'Katalogu nuk është ngarkuar. Përdor shkrimin manual.':i===5?'Lista e çmimeve e MSH-së 01/12/2026 · Verifiko produktin dhe autorizimin. Plotëso manualisht udhëzimet.':i===4?'ICD-10 · Kodet 2019, titujt shqip 2016 dhe përkthime plotësuese. Verifiko kuptimin para përdorimit.':'Lista e analizave')+'</p>'+(i===4?'<label>Gjuha e diagnozës<select id=langICD><option>Shqip</option><option>Anglisht</option></select></label>':'')+'<input id=filter placeholder="Kërko…"><div id=results></div>')
+const supplemental=new Set(catalog.extra||[])
+function update(){
+ let q=clean($('filter').value.trim()),eng=i===4&&$('langICD').selectedIndex===1
+ matches=[]
+ for(let j=0;j<a.length&&matches.length<30;j++){
+ let x=a[j],code=x.split(' ')[0],en=i===4?catalog.en?.[j]:''
+ if(clean([x,en,latin[code]||'',code.replace('.','')].join(' ')).includes(q))matches.push(eng&&en?en:x)
+ }
+ $('results').innerHTML=matches.map((x,j)=>btn(x,'pick('+i+','+j+')')+(i===4&&!eng&&supplemental.has(x.split(' ')[0])?'<small> Përkthim plotësues</small>':'')).join('')||'Nuk ka rezultate.'
+}
+if(i===4)$('langICD').onchange=update
 $('filter').oninput=update;update();$('filter').focus()}
-function pick(i,j){let x=matches[j],code=x.split(' ')[0];insert(i,i===4&&latin[code]?code+' · '+latin[code]:x)}
+function pick(i,j){insert(i,matches[j])}
 // Keep free prose, decimal commas and combination products intact.
 function splitList(i){
  let t=$('t'+i),v=t.value.replace(/(?:,(?!\d)|;)[ \t]*(?=\S)/g,'\n')
@@ -261,7 +312,7 @@ function linesForPrint(value,i){
 }
 function clinicalHTML(txt){
  return '<div class="clinical">'+txt.map((v,i)=>{
-   let lines=linesForPrint(v,i)
+   let lines=linesForPrint(i===9?datesIn(v):v,i)
    if(!lines.length)return ''
    return '<div class="entry"><b>'+esc(sections[i])+':</b><div>'+lines.map(line=>'<div class="item">'+esc(line)+'</div>').join('')+'</div></div>'
  }).join('')+'</div>'
@@ -269,7 +320,7 @@ function clinicalHTML(txt){
 function reportHTML(r){
 let p=r.patient||person(r.pid),c=r.config||db.cfg
 let personal=['Emri dhe mbiemri','Datëlindja','Vendbanimi','Profesioni'].map((k,i)=>'<div><span>'+k+'</span>'+esc([p.name,date(p.dob),p.town,p.job][i]||'—')+'</div>').join('')
-let medical=(indices,extra='')=>indices.some(i=>r.v[i].trim())?'<div class="medical '+extra+'">'+indices.map(i=>'<div><b>'+({3:'L',4:'Ab'}[i]||vitals[i])+':</b> '+esc(r.v[i].trim()||'—')+'</div>').join('')+'</div>':''
+let medical=(indices,extra='')=>indices.some(i=>r.v[i].trim())?'<div class="medical '+extra+'">'+indices.map(i=>'<div><b>'+({3:'L',4:'Ab'}[i]||vitals[i])+':</b> '+esc((i===2?datesIn(r.v[i]):r.v[i]).trim()||'—')+'</div>').join('')+'</div>':''
 const arjeta=/^(?:Ordinanca Specialistike Gjinekologjike *)?["“„«]?AR[ –-]*JETA["”»]?$/i.test((c.clinic||'').trim().replace(/\s+/g,' '))
 const title=arjeta?'Ordinanca Specialistike<br>Gjinekologjike<span>"AR-JETA"</span>':esc(c.clinic)
 const contacts=[c.phone,c.mail,c.address].filter(Boolean).map(esc).join('<br>')
@@ -314,16 +365,16 @@ let a=db.a.find(x=>x.id===r.aid);if(a)a.status='Përfunduar'
 if(!save()){r.done=false;if(a)a.status='Në vizitë';delete r.patient;delete r.config;return alert('Nuk u ruajt. Eksporto të dhënat.')};el.close();page(3);if(session)flush().then(()=>{if(stored&&!locked&&tab===3&&!$('paper').open)preview(r)});else preview(r)}}
 function finance(){
 let a=db.r.filter(r=>r.done&&r.day.startsWith(month)),f=db.fees.filter(x=>x.day.startsWith(month)),total=f.reduce((n,x)=>n+Number(x.amount),0)
-return '<article><input type=month style="width:auto" value="'+month+'" onchange="month=this.value||today().slice(0,7);render()">'+cards(['Raporte','Gjinekologji','Obstetrikë','Arkëtuar'],[a.length,a.filter(r=>r.kind===types[0]).length,a.filter(r=>r.kind===types[1]).length,money(total)])+(tab===4?(db.cfg.pay?btn('Eksporto CSV për kontabilistin','csvExport()')+table('Data|Pacientja|Shërbimi|Pagesa|Veprimi',a.map(r=>{let x=f.find(x=>x.id===r.id);return [date(r.day),esc(r.patient.name),esc(r.kind),x?esc(x.status)+' · '+money(x.amount):'Pa regjistruar',btn('Pagesa','fee("'+r.id+'")')]})):'Pagesat janë çaktivizuar në cilësime.'):'')+'</article>'}
+return '<article><input aria-label="Muaji dhe viti" placeholder="mm/yyyy" maxlength=7 style="width:9em" value="'+month.split('-').reverse().join('/')+'" onchange="changeMonth(this)">'+cards(['Raporte','Gjinekologji','Obstetrikë','Arkëtuar'],[a.length,a.filter(r=>r.kind===types[0]).length,a.filter(r=>r.kind===types[1]).length,money(total)])+(tab===4?(db.cfg.pay?btn('Eksporto CSV për kontabilistin','csvExport()')+table('Data|Pacientja|Shërbimi|Pagesa|Veprimi',a.map(r=>{let x=f.find(x=>x.id===r.id);return [date(r.day),esc(r.patient.name),esc(r.kind),x?esc(x.status)+' · '+money(x.amount):'Pa regjistruar',btn('Pagesa','fee("'+r.id+'")')]})):'Pagesat janë çaktivizuar në cilësime.'):'')+'</article>'}
 function fee(id){let x=db.fees.find(x=>x.id===id)||{},r=report(id);form('Pagesa',field('Çmimi €','price',x.price??db.cfg.price,'number',true)+'<select name=status>'+opts(['Pagoi','Nuk pagoi','Pa pagesë','Pagoi pjesërisht'],x.status)+'</select>'+field('Shuma për pagesë të pjesshme','part',x.part,'number')+'<select name=method>'+opts(['Cash','Kartelë','Transfer'],x.method)+'</select>',o=>{
 let amount=o.status==='Pagoi'?+o.price:o.status==='Pagoi pjesërisht'?+o.part:0;if(o.status==='Pagoi pjesërisht'&&!(amount>0&&amount<+o.price))return 'Kontrollo shumën.'
 db.fees=db.fees.filter(y=>y.id!==id);db.fees.push({...o,id,amount,day:r.day});save();closeBox();render()})}
 function download(name,data){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([data]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6000)}
-function csvExport(){download('Medora-'+month+'.csv','\ufeffData;Shërbimi;Çmimi;Arkëtuar;Statusi;Mënyra\n'+db.fees.filter(x=>x.day.startsWith(month)).map(x=>[x.day,report(x.id).kind,x.price,x.amount,x.status,x.amount?x.method:''].join(';')).join('\n'))}
-function settings(){let c=db.cfg;return '<article><h2>Profili i ordinancës</h2><form onsubmit="configure(event)"><div class=grid>'+['Emri i klinikës','Mjeku','Adresa','Telefoni','Emaili','Çmimi bazë €','Vendi i klinikës (poshtë datës)'].map((x,i)=>{let k=['clinic','doc','address','phone','mail','price','place'][i];return field(x,k,c[k],i===5?'number':'text',i<2)}).join('')+'</div><p><label>'+(c.logo?'<img alt="Logo e ordinancës" style="max-width:160px;max-height:68px" src="'+esc(c.logo)+'"><br>':'')+'Logo PNG ose JPG deri 150 KB<input id=logo type=file accept="image/png,image/jpeg"></label></p><p><label><input type=checkbox name=pay '+(c.pay?'checked':'')+'> Aktivizo pagesat</label></p><button class=main>'+(first?'Regjistro ordinancën':'Ruaj cilësimet')+'</button></form></article>'+(session?'': '<article><h3>Medora · Demo 0.12</h3><p>Vetëm për prova. Të dhënat lokale janë të paenkriptuara. Përdor emra fiktivë. Mos vendos dokumente reale.</p><p>ICD-10 · '+catalog.icd.length+' hyrje në anglisht. Katalogu i çmimeve · '+catalog.med.length+' rreshta. Kontrollo burimin para çdo përdorimi.</p>'+btn('Kopjet rezervë','backups()')+btn('Pastro demonstrimin','resetDemo()')+'</article>')}
+function csvExport(){download('Medora-'+month.split('-').reverse().join('-')+'.csv','\ufeffData;Shërbimi;Çmimi;Arkëtuar;Statusi;Mënyra\n'+db.fees.filter(x=>x.day.startsWith(month)).map(x=>[date(x.day),report(x.id).kind,x.price,x.amount,x.status,x.amount?x.method:''].join(';')).join('\n'))}
+function settings(){let c=db.cfg;return '<article><h2>Profili i ordinancës</h2><form onsubmit="configure(event)"><div class=grid>'+['Emri i klinikës','Mjeku','Adresa','Telefoni','Emaili','Çmimi bazë €','Vendi i klinikës (poshtë datës)'].map((x,i)=>{let k=['clinic','doc','address','phone','mail','price','place'][i];return field(x,k,c[k],i===5?'number':'text',i<2)}).join('')+'</div><p><label>'+(c.logo?'<img alt="Logo e ordinancës" style="max-width:160px;max-height:68px" src="'+esc(c.logo)+'"><br>':'')+'Logo PNG ose JPG deri 150 KB<input id=logo type=file accept="image/png,image/jpeg"></label></p><p><label><input type=checkbox name=pay '+(c.pay?'checked':'')+'> Aktivizo pagesat</label></p><button class=main>'+(first?'Regjistro ordinancën':'Ruaj cilësimet')+'</button></form></article>'+(session?'': '<article><h3>Medora · Demo 0.13</h3><p>Vetëm për prova. Të dhënat lokale janë të paenkriptuara. Përdor emra fiktivë. Mos vendos dokumente reale.</p><p>ICD-10 · '+catalog.icd.length+' hyrje në shqip. Katalogu i çmimeve · '+catalog.med.length+' rreshta. Kontrollo burimin para çdo përdorimi.</p>'+btn('Kopjet rezervë','backups()')+btn('Pastro demonstrimin','resetDemo()')+'</article>')}
 function resetDemo(){if(session)return;if(confirm('Fshiji të gjitha të dhënat lokale të provës, përfshirë draftet?')){db=seed();db.p=[];db.a=[];save();page(0)}}
 async function configure(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target)),f=$('logo').files[0];o.clinic=o.clinic.trim();if(!o.clinic||!o.doc.trim())return tell('Plotëso ordinancën dhe mjekun.');if(f){if(f.size>150000||!['image/png','image/jpeg'].includes(f.type))return tell('Kontrollo formatin dhe madhësinë.');o.logo=await new Promise(ok=>{let r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});let img=new Image();img.src=o.logo;try{await img.decode()}catch{return tell("Logo e pavlefshme")}}Object.assign(db.cfg,o,{pay:!!o.pay});if(session){save();await flush();if(stored&&!first&&tab===7)page(7)}else{if(save())tell('U ruajt');page(7)}}
-function backups(){if(session)return;pop('Kopjet e provës','<p>Të dhënat ruhen në këtë shfletues. Eksporto një kopje JSON përpara se të ndërrosh pajisjen. Skedari nuk është i enkriptuar.</p>'+btn('Shkarko kopjen JSON','download("Medora-"+today()+".json",JSON.stringify(db))')+'<label>Rikthe nga skedari<input type=file accept=".json" onchange="restoreFile(this)"></label>')}
+function backups(){if(session)return;pop('Kopjet e provës','<p>Të dhënat ruhen në këtë shfletues. Eksporto një kopje JSON përpara se të ndërrosh pajisjen. Skedari nuk është i enkriptuar.</p>'+btn('Shkarko kopjen JSON','download("Medora-"+date(today()).replaceAll("/","-")+".json",JSON.stringify(db))')+'<label>Rikthe nga skedari<input type=file accept=".json" onchange="restoreFile(this)"></label>')}
 function restore(x){if(session)throw Error();
 if(!x?.cfg||![x.r,x.a,x.p,x.fees,x.fav].every(Array.isArray)||x.fav.length!==10)throw Error()
 for(let o of [...x.r,...x.a,...x.p,...x.fees])if(!/^\d{3,32}$/.test(o.id)||o.pid&&!/^\d+$/.test(o.pid)||o.day&&!/^\d{4}-\d\d-\d\d$/.test(o.day))throw Error()

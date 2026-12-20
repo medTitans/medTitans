@@ -39,8 +39,8 @@
 @media print{#sheet{height:296mm}#paper{max-width:none}}
 [hidden]{display:none!important}#login9::backdrop{background:#102e47}#login9{padding:36px;width:min(480px,96vw)}#bar9{text-align:right;background:white;padding:6px 3%;font-size:14px}#bar9 button{padding:6px 10px}body.visit:has(#bar9:not([hidden])) main{height:calc(100dvh - 48px)}#msg9{color:#952820}#status9{font-weight:600}#login9 h1{margin:12px 0}
 </style>
-<dialog id="login9"><form onsubmit="enter(event)"><b style="color:#087671;font-size:24px">✚ Medora</b><h1>Hyr në ordinancë</h1><p>Në hyrjen e parë regjistron ordinancën dhe logon. Më vonë mund t’i ndryshosh te Cilësimet.</p><label>Emaili i pronarit<input id="email9" type=email required autocomplete=username></label><p><label>Fjalëkalimi<input type=password id="pass9" required autocomplete=current-password></label></p><p role=status id=msg9></p><button class=main id=enter9>Hyr me Supabase</button> <button type=button id=demo9 onclick="demo()">Provo demonstrimin</button><p class=sub>v0.13 · Në verifikim. Përdor vetëm të dhëna fiktive.</p></form></dialog>
-<div hidden id=bar9><span id=status9 role=status>Lidhur me Supabase</span> <button hidden id=retry9 onclick="flush()">Riprovo</button> <button onclick="lock()">Kyç ekranin</button> <button onclick="leave()">Dil</button></div>
+<dialog id="login9"><form onsubmit="enter(event)"><b style="color:#087671;font-size:24px">✚ Medora</b><h1>Hyr në ordinancë</h1><p>Në hyrjen e parë regjistron ordinancën dhe logon. Më vonë mund t’i ndryshosh te Cilësimet.</p><label>Emaili i pronarit<input id="email9" type=email required autocomplete=username></label><p><label>Fjalëkalimi<input type=password id="pass9" required autocomplete=current-password></label></p><label>Kodi 6-shifror, vetëm nëse e ke aktivizuar<input id=otp14 autocomplete=one-time-code inputmode=numeric maxlength=6></label><p role=status id=msg9></p><button class=main id=enter9>Hyr me Supabase</button> <button type=button id=demo9 onclick="demo()">Provo demonstrimin</button><p><button id=readOffline type=button onclick="vault()">Hap kopjen e enkriptuar</button></p><p class=sub>v0.14 · Në verifikim. Përdor vetëm të dhëna fiktive.</p></form></dialog>
+<div hidden id=bar9><span id=status9 role=status>Lidhur me Supabase</span> <button hidden id=retry9 onclick="flush()">Riprovo</button> <button onclick="vault()">Kopje rezervë</button> <button onclick="lock()">Kyç ekranin</button> <button onclick="leave()">Dil</button></div>
 <nav></nav><main></main><dialog id="box"></dialog><dialog id="paper"></dialog><div id="notice" hidden></div>
 <script>
 const catalog=/*DATA*/{icd:[],med:[],town:[]},server=/*CONFIG*/null
@@ -92,7 +92,7 @@ const btn=(s,a,c='')=>'<button type=button class="'+c+'" onclick="'+esc(a)+'">'+
 let timer
 function tell(s){clearTimeout(timer);$('notice').textContent=s;$('notice').hidden=false;timer=setTimeout(()=>$('notice').hidden=true,3600)}
 function pop(s,h){$('box').innerHTML='<div class=row><h2>'+s+'</h2>'+btn('Mbyll ×','closeBox()','plain')+'</div>'+h;$('box').showModal()}
-function closeBox(){$('box').close()}
+function closeBox(){$('box').close();$('box').innerHTML=''}
 const types=['Gjinekologji','Obstetrikë'],sections=['Ankesat kryesore','Ekzaminimi objektiv','ECHO','Ekzaminimi bimanual','Diagnoza','Terapia medikamentoze','Analizat e kërkuara','Rezultatet e sjella','Rekomandimet','Kontrolla e ardhshme'],vitals=['Alergjitë','TA','MF','Lindje','Aborte','Grupi i gjakut','Pesha (kg)'],key='medora-demo-v1'
 function seed(){
 let p=['Arta Demo','Elira Test','Besa Shembull','Nora Demo'].map((name,i)=>({name,id:uid(),dob:['1993-05-12','1998-08-06','1984-05-03','1995-01-12'][i],town:['Prishtinë','Kijevë','Pejë','Malishevë'][i],job:'',phone:''}))
@@ -162,7 +162,7 @@ async function flush(){
  }finally{busy=false}
 }
 function resetIdle(){clearTimeout(idle);if(session&&!locked)idle=setTimeout(lock,900000)}
-function lock(){if(!session||locked)return;locked=true;main.hidden=true;nav.hidden=true;$('paper').close();$('box').close();$('login9').showModal();$('email9').value=session.user.email;$('email9').readOnly=true;$('msg9').textContent='Ekrani u kyç. Hyr përsëri.';$('demo9').hidden=true}
+function lock(){if(!session||locked)return;locked=true;main.hidden=true;nav.hidden=true;$('paper').close();closeBox();$('readOffline').hidden=true;$('login9').showModal();$('email9').value=session.user.email;$('email9').readOnly=true;$('msg9').textContent='Ekrani u kyç. Hyr përsëri.';$('demo9').hidden=true}
 function leave(){
  if(!stored&&!confirm('Ka ndryshime të paruajtura. Të dalësh duke i humbur?'))return
  if(session)fetch(server.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:server.key,Authorization:'Bearer '+session.access_token},keepalive:true}).catch(()=>{})
@@ -176,13 +176,23 @@ async function enter(e){
  let body={email:$('email9').value.trim(),password:$('pass9').value};$('pass9').value=''
  let s=await api('/auth/v1/token?grant_type=password',body)
  if(locked&&s.user.id!==session.user.id)throw Error()
+ let factor=activeFactor(s)
+ if(factor){
+ let code=$('otp14').value.trim();$('otp14').value=''
+ try{s=await verifyCode(s,factor.id,code)}
+ catch{msg.textContent='Shkruaj përsëri fjalëkalimin dhe kodin aktual 6-shifror nga telefoni.';return}
+ }
  let data=await api('/rest/v1/rpc/medora_sync',{},s.access_token)
  if(!locked){
  db=unpack(data.rows);last=snapshot(db);rev=data.rev;first=!db.cfg.clinic
  }
  session=s;stored=locked?stored:true
  $('login9').close();$('bar9').hidden=false;resetSessionTimer()
- if(locked){main.hidden=false;nav.hidden=false;locked=false;if(!stored||first&&db.cfg.clinic)flush()}
+ if(locked){
+ main.hidden=false;nav.hidden=false;locked=false
+ if(stored&&data.rev!==rev){db=unpack(data.rows);last=snapshot(db);rev=data.rev;first=!db.cfg.clinic;page(0);tell('U ngarkuan ndryshimet nga serveri.')}
+ else if(!stored||first&&db.cfg.clinic)flush()
+ }
  else if(first){nav.innerHTML='';main.innerHTML='<h1>Regjistro ordinancën</h1><p>Hapi i parë · Të dhënat që shfaqen në raport</p>'+settings()}
  else page(0)
  resetIdle()
@@ -194,10 +204,110 @@ function resetSessionTimer(){
  clearTimeout(refreshTimer)
  refreshTimer=setTimeout(async()=>{
  if(locked)return
- try{session=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});resetSessionTimer()}catch{lock()}
+ let old=session
+ try{let renewed=await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:old.refresh_token});if(session===old){session=renewed;resetSessionTimer()}}catch{if(session===old)lock()}
  },Math.max(30000,session.expires_in*1000-120000))
 }
+function activeFactor(s){return s?.user?.factors?.find(f=>f.factor_type==='totp'&&f.status==='verified')}
+async function verifyCode(s,id,code){
+ if(!/^\d{6}$/.test(code))throw Error('otp')
+ const path='/auth/v1/factors/'+encodeURIComponent(id)
+ const challenge=await api(path+'/challenge',{},s.access_token)
+ const result=await api(path+'/verify',{challenge_id:challenge.id,code},s.access_token)
+ if(!result.access_token||!result.refresh_token||result.user?.id!==s.user.id)throw Error('otp')
+ return result
+}
+function safety(){
+ const on=activeFactor(session)
+ return '<article><h2>Siguria e llogarisë</h2><p>'+(on?'✓ Verifikimi me dy hapa është aktiv.':'Verifikimi me dy hapa nuk është aktiv. Përgatit një aplikacion autentikimi në telefon.')+'</p>'+(on?'':btn('Aktivizo verifikimin me dy hapa','enroll()','main'))+' '+btn('Kopje rezervë','vault()')+'</article>'
+}
+async function enroll(){
+ if(!session||locked||activeFactor(session))return
+ if(!stored)return tell('Prit konfirmimin e ruajtjes.')
+ pop('Verifikimi me dy hapa','<div id=enroll14>Po përgatitet kodi…</div>')
+ let target=$('enroll14'),s=session
+ try{
+ let f=await api('/auth/v1/factors',{factor_type:'totp',friendly_name:'Medora '+Date.now(),issuer:'Medora'},s.access_token)
+ if(locked||s!==session||!target.isConnected||!$('box').open)return
+ let svg=f.totp.qr_code
+ target.innerHTML='<p>Skano kodin me aplikacionin e autentikimit në telefon. Ruaje qasjen në telefon. Pas aktivizimit do të kërkohet kodi në çdo hyrje.</p><img style="display:block;width:210px;margin:auto" alt="Kodi QR për aktivizim"><details><summary>Vendos çelësin manualisht</summary><code style="overflow-wrap:anywhere">'+esc(f.totp.secret)+'</code></details><form><label>Kodi 6-shifror<input autocomplete="one-time-code" inputmode=numeric maxlength=6 required></label><p role=status></p><button class=main>Konfirmo aktivizimin</button></form>'
+ target.querySelector('img').src=svg.startsWith('data:image/')?svg:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+ target.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ let form=e.currentTarget,button=form.querySelector('button'),input=form.querySelector('input')
+ button.disabled=true
+ try{
+ let next=await verifyCode(s,f.id,input.value.trim())
+ if(locked||session!==s)return
+ session=next;resetSessionTimer();closeBox();page(7);tell('Verifikimi me dy hapa u aktivizua.')
+ }catch{input.value='';form.querySelector('p').textContent='Verifikimi dështoi. Provo kodin e ri nga telefoni.'}
+ finally{button.disabled=false}
+ }
+ }catch{target.textContent='Aktivizimi nuk u krye. Kontrollo lidhjen dhe cilësimet TOTP të Supabase.'}
+}
+const enc14=new TextEncoder(),dec14=new TextDecoder()
+async function archiveKey(pass,salt){
+ const key=await crypto.subtle.importKey('raw',enc14.encode(pass),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function seal14(pass,record){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
+ const raw=enc14.encode(JSON.stringify(record))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await archiveKey(pass,salt),raw)
+ return new Blob(['MEDORA01',salt,iv,data])
+}
+async function read14(pass,file){
+ const buf=await file.arrayBuffer()
+ if(dec14.decode(buf.slice(0,8))!=='MEDORA01')throw Error()
+ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(24,36)},await archiveKey(pass,buf.slice(8,24)),buf.slice(36))
+ const obj=JSON.parse(dec14.decode(data))
+ if(!obj.db?.cfg||!groups.every(k=>Array.isArray(obj.db[k])))throw Error()
+ return obj
+}
+let vaultTimer
+function vault(){
+ if(locked)return
+ pop('Kopje e enkriptuar','<p>Ruaje kopjen në pajisje të sigurt, veçmas nga fjalëkalimi. Nëse e humb fjalëkalimin e kopjes, skedari nuk hapet.</p><label>Fjalëkalimi i kopjes<input id=key14 type=password autocomplete=new-password></label>'+(session?'<label>Përsërite për shkarkim<input id=again14 type=password autocomplete=new-password></label><p>'+btn('Shkarko kopjen','write14()','main')+'</p>':'')+'<hr><label>Hap kopjen vetëm për lexim<input type=file id=in14 accept=".medora"></label>'+btn('Kontrollo dhe hap','open14()')+'<p id=info14 role=status></p><div id=view14></div>')
+}
+async function write14(){
+ if(!session||locked)return
+ let msg=$('info14'),pass=$('key14').value
+ if(pass.length<14||pass!==$('again14').value)return msg.textContent='Përdor së paku 14 karaktere dhe përsërit të njëjtin fjalëkalim.'
+ let record={db,rev,stored,owner:session.user.id,created:new Date().toISOString()}
+ if(!stored&&!confirm('Kjo është kopje lokale me ndryshime të pakonfirmuara. Të vazhdoj?'))return
+ msg.textContent='Duke enkriptuar…'
+ try{
+ const file=await seal14(pass,record)
+ await read14(pass,file)
+ if(locked||!msg.isConnected||!$('box').open)return
+ download('Medora-'+date(today()).replaceAll('/','-')+'-'+record.rev+(record.stored?'':'-lokale')+'.medora',file)
+ msg.textContent='Kopja u krijua. Zgjidh skedarin e shkarkuar për të verifikuar leximin.'
+ }catch{msg.textContent='Krijimi i kopjes dështoi.'}
+ finally{if(msg.isConnected)$('again14').value=$('key14').value=''}
+}
+async function open14(){
+ let msg=$('info14'),view=$('view14'),file=$('in14').files[0],pass=$('key14').value
+ if(!file||!pass)return msg.textContent='Zgjidh skedarin dhe shkruaj fjalëkalimin e kopjes.'
+ msg.textContent='Po verifikohet…';view.innerHTML='';$('key14').value=''
+ try{
+ let record=await read14(pass,file)
+ if(locked||!msg.isConnected||!$('box').open)return
+ let x=record.db
+ msg.textContent=x.cfg.clinic+' · '+date(record.created.slice(0,10))+' · '+x.p.length+' paciente · '+x.r.length+' raporte · '+(record.stored?'Kopje e konfirmuar në momentin e krijimit':'Kopje lokale e pakonfirmuar')+'. Vetëm lexim. Asnjë ndryshim në server.'
+ view.innerHTML='<input type=search placeholder="Kërko me emër"><select aria-label="Pacientja"></select><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>'
+ let [field,list,output]=view.children
+ function show(){
+ let p=x.p.find(o=>o.id===list.value)
+ output.textContent=p?[p.name,date(p.dob),...x.r.filter(r=>r.pid===p.id).reverse().map(r=>[date(r.day),r.kind,r.done?'Final':'Draft',...r.v.map((v,i)=>v?vitals[i]+' · '+v:''),...r.txt.map((v,i)=>v?sections[i]+' · '+v:''),r.note].filter(Boolean).join('\n'))].join('\n\n'):''
+ }
+ field.oninput=()=>{list.replaceChildren(...x.p.filter(p=>clean(p.name).includes(clean(field.value))).slice(0,100).map(p=>new Option(p.name+' · '+date(p.dob),p.id)));show()}
+ list.onchange=show;field.oninput()
+ clearTimeout(vaultTimer);vaultTimer=setTimeout(()=>{if(view.isConnected)closeBox()},300000)
+ }catch{msg.textContent='Fjalëkalimi është gabim ose kopja nuk është e vlefshme.'}
+}
+
 function boot(){
+ $('box').addEventListener('close',()=>{if(!$('box').open)$('box').innerHTML=''})
  $('login9').oncancel=e=>e.preventDefault()
  $('login9').showModal()
  if(!server){$('enter9').disabled=true;$('msg9').textContent='Pa konfigurim Supabase. Përdor demonstrimin.'}
@@ -214,7 +324,7 @@ if(db.cfg.place===undefined)db.cfg.place=db.cfg.clinic==='Klinika Demo'?'Kijevë
 save()}
 function save(){if(session)return queue();try{localStorage.setItem(key,JSON.stringify(db));stored=true}catch{stored=false;tell('Ruajtja lokale dështoi. Eksporto kopjen para mbylljes.')}return stored}
 const person=id=>db.p.find(p=>p.id===id),report=id=>db.r.find(r=>r.id===id),age=p=>{let d=today();return +d.slice(0,4)-Number(p.dob.slice(0,4))-(d.slice(5)<p.dob.slice(5))},nameOf=p=>'<span class=avatar>'+esc(p.name.split(' ').map(w=>w[0]).join('').slice(0,2))+'</span><b>'+esc(p.name)+'</b>'
-function shell(v=false){document.body.className=v?'visit':'';nav.innerHTML='<b>'+icon(8)+'<span>Medora</span></b>'+labels.map((l,i)=>'<button title="'+l+'" aria-label="'+l+'" class="'+((v?3:tab)===i?'active':'')+'" onclick="page('+i+')">'+icon(i)+'<span>'+l+'</span></button>').join('')+'<div>'+esc(db.cfg.doc)+'<br>'+(session?'Supabase':'Demo')+' · v0.13</div>'}
+function shell(v=false){document.body.className=v?'visit':'';nav.innerHTML='<b>'+icon(8)+'<span>Medora</span></b>'+labels.map((l,i)=>'<button title="'+l+'" aria-label="'+l+'" class="'+((v?3:tab)===i?'active':'')+'" onclick="page('+i+')">'+icon(i)+'<span>'+l+'</span></button>').join('')+'<div>'+esc(db.cfg.doc)+'<br>'+(session?'Supabase':'Demo')+' · v0.14</div>'}
 function page(i=tab){
 tab=i;current=null;shell();main.innerHTML='<header><input type=search placeholder="Kërko pacienten sipas emrit, telefonit ose datëlindjes" oninput="search(this.value)">'+btn('＋ Paciente e re','editPatient()','main')+(session?'':btn('Kopjet','backups()')+btn('Hyr','location.reload()'))+'</header><span class=alert>'+(session?esc(db.cfg.clinic)+' · Në verifikim · Vetëm të dhëna fiktive':'DEMO · Vetëm të dhëna fiktive · Ruajtje lokale')+'</span><div id=body></div>'
 render();scrollTo(0,0)}
@@ -222,7 +332,7 @@ function cards(names,values){return '<div class=stats>'+names.map((n,i)=>'<div c
 function render(){
 let a=db.a.filter(a=>a.day===(tab===2?day:today())).sort((a,b)=>a.time.localeCompare(b.time)),drafts=db.r.filter(r=>!r.done),h='<h1>'+labels[tab]+'</h1>'
 if(tab===0||tab===2){
-if(!tab)h='<h1>Mirë se erdhët, '+esc(db.cfg.doc)+'</h1>'+date(today())+cards(['Termine sot','Në pritje','Përfunduar','Drafte'],[a.filter(x=>x.status!='Anuluar').length,a.filter(x=>x.status==='Në pritje').length,db.r.filter(r=>r.done&&r.day===today()).length,drafts.length])
+if(!tab)h='<h1>Mirë se erdhët, '+esc(db.cfg.doc)+'</h1>'+date(today())+(session&&!activeFactor(session)?' '+btn('Aktivizo verifikimin me dy hapa','page(7)'):'')+cards(['Termine sot','Në pritje','Përfunduar','Drafte'],[a.filter(x=>x.status!='Anuluar').length,a.filter(x=>x.status==='Në pritje').length,db.r.filter(r=>r.done&&r.day===today()).length,drafts.length])
 h+='<article><div class=row><h2>Pacientet e ditës</h2>'+(tab?dateControl('','filterDay',day,true):'')+btn('＋ Termin i ri','appointment()','main')+'</div>'+table('Ora|Pacientja|Mosha|Shërbimi|Statusi|Veprimi',a.map(x=>{let p=person(x.pid),r=db.r.find(r=>r.aid===x.id);return [esc(x.time),nameOf(p),age(p),esc(x.kind),btn(x.status,r?'openVisit("'+r.id+'")':'appointment("'+x.id+'")','pill '+(r?.done?'good':x.status==='Në pritje'?'alert':'')),r?btn(r.done?'Hap':'Vazhdo','openVisit("'+r.id+'")'):x.status==='Anuluar'?'—':btn('Fillo vizitën','start("'+p.id+'","'+x.id+'")','main')]}))+'</article>'
 if(drafts.length)h+='<article><h2>Raporte në punë</h2>'+historyList(drafts)+'</article>'
 }
@@ -326,6 +436,7 @@ const title=arjeta?'Ordinanca Specialistike<br>Gjinekologjike<span>"AR-JETA"</sp
 const contacts=[c.phone,c.mail,c.address].filter(Boolean).map(esc).join('<br>')
 return '<div class="clinicHead"><b class="clinicName">'+title+'</b><div class="clinicLogo">'+(c.logo?'<img alt="Logo" src="'+esc(c.logo)+'">':'✚ Medora')+'</div><div class="clinicInfo">'+(c.doc?'<b>'+esc(c.doc)+'</b>':'')+contacts+'</div></div><h2>RAPORT MJEKËSOR</h2><div class="identity">'+personal+'</div>'+medical([0,1,5,6])+medical([2,3,4],'obstetric')+clinicalHTML(r.txt)+'<div class="signature"><small style="white-space:pre-wrap">'+[r.note,echoText(r)].filter(Boolean).map(esc).join('\n')+'</small><div class=row style="margin-top:7mm"><div>'+date(r.day)+(c.place?'<br>'+esc(c.place):'')+'</div><div style="min-width:48mm;text-align:center;padding-bottom:8mm;border-bottom:1px solid currentColor">'+esc(c.doc)+'</div></div><small>'+(r.done?'':'DRAFT · ')+'DEMO · Pa vlefshmëri klinike · '+r.id+'</small></div>'}
 function preview(r){
+if(session&&r.done&&!JSON.parse(last.get('r:'+r.id)||'{}').done)return tell('Finalizimi nuk është konfirmuar nga Supabase. Kontrollo ruajtjen para printimit.')
 let el=$('paper');el.className='blocked';el.innerHTML='<div class=row>'+btn(r.done?'Mbyll':'Kthehu për korrigjim','document.getElementById("paper").close()')+'<span id=fit></span><button id=printReport class=main type=button disabled>Printo</button><button id=confirmReport type=button disabled '+(r.done?'hidden':'')+'>Finalizo raportin</button></div><div id=printHelp hidden role=status>Nëse dritarja nuk u hap, shtyp Ctrl+P ose <button type=button id=separate>Hap raportin veçmas</button></div><div class=paperwrap><section id=sheet>'+reportHTML(r)+'</section></div>';el.showModal()
 let s=$('sheet')
 function check(){if(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth)s.classList.add('tight');let ok=s.scrollHeight<=s.clientHeight&&s.scrollWidth<=s.clientWidth;el.className=ok?'':'blocked';$('fit').textContent=ok?'1 faqe A4':'Tejkalon A4 · Shkurto tekstin';$('printReport').disabled=$('confirmReport').disabled=!ok;return ok}
@@ -359,7 +470,7 @@ $('printReport').onclick=()=>{
 }
 $('confirmReport').onclick=()=>{if(r.done||!check())return
 if(!r.txt.some(x=>x.trim()))return alert('Plotëso raportin para finalizimit.')
-if(!stored)return alert('Prit konfirmimin e ruajtjes në Supabase. Nëse lidhja dështoi, kthehu dhe riprovo.');if(!confirm('Finalizo për '+person(r.pid).name+'? Raporti do të mbetet vetëm për lexim.'))return
+if(!stored)return alert('Prit konfirmimin e ruajtjes në Supabase. Nëse lidhja dështoi, kthehu dhe riprovo.');if(!confirm('Finalizo për '+person(r.pid).name+' · '+date(person(r.pid).dob)+' · '+date(r.day)+'? Raporti do të mbetet vetëm për lexim.'))return
 r.patient={...person(r.pid)};r.config={...db.cfg};r.echoSnapshot=echoText(r);r.done=true
 let a=db.a.find(x=>x.id===r.aid);if(a)a.status='Përfunduar'
 if(!save()){r.done=false;if(a)a.status='Në vizitë';delete r.patient;delete r.config;return alert('Nuk u ruajt. Eksporto të dhënat.')};el.close();page(3);if(session)flush().then(()=>{if(stored&&!locked&&tab===3&&!$('paper').open)preview(r)});else preview(r)}}
@@ -371,7 +482,7 @@ let amount=o.status==='Pagoi'?+o.price:o.status==='Pagoi pjesërisht'?+o.part:0;
 db.fees=db.fees.filter(y=>y.id!==id);db.fees.push({...o,id,amount,day:r.day});save();closeBox();render()})}
 function download(name,data){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([data]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6000)}
 function csvExport(){download('Medora-'+month.split('-').reverse().join('-')+'.csv','\ufeffData;Shërbimi;Çmimi;Arkëtuar;Statusi;Mënyra\n'+db.fees.filter(x=>x.day.startsWith(month)).map(x=>[date(x.day),report(x.id).kind,x.price,x.amount,x.status,x.amount?x.method:''].join(';')).join('\n'))}
-function settings(){let c=db.cfg;return '<article><h2>Profili i ordinancës</h2><form onsubmit="configure(event)"><div class=grid>'+['Emri i klinikës','Mjeku','Adresa','Telefoni','Emaili','Çmimi bazë €','Vendi i klinikës (poshtë datës)'].map((x,i)=>{let k=['clinic','doc','address','phone','mail','price','place'][i];return field(x,k,c[k],i===5?'number':'text',i<2)}).join('')+'</div><p><label>'+(c.logo?'<img alt="Logo e ordinancës" style="max-width:160px;max-height:68px" src="'+esc(c.logo)+'"><br>':'')+'Logo PNG ose JPG deri 150 KB<input id=logo type=file accept="image/png,image/jpeg"></label></p><p><label><input type=checkbox name=pay '+(c.pay?'checked':'')+'> Aktivizo pagesat</label></p><button class=main>'+(first?'Regjistro ordinancën':'Ruaj cilësimet')+'</button></form></article>'+(session?'': '<article><h3>Medora · Demo 0.13</h3><p>Vetëm për prova. Të dhënat lokale janë të paenkriptuara. Përdor emra fiktivë. Mos vendos dokumente reale.</p><p>ICD-10 · '+catalog.icd.length+' hyrje në shqip. Katalogu i çmimeve · '+catalog.med.length+' rreshta. Kontrollo burimin para çdo përdorimi.</p>'+btn('Kopjet rezervë','backups()')+btn('Pastro demonstrimin','resetDemo()')+'</article>')}
+function settings(){let c=db.cfg;return '<article><h2>Profili i ordinancës</h2><form onsubmit="configure(event)"><div class=grid>'+['Emri i klinikës','Mjeku','Adresa','Telefoni','Emaili','Çmimi bazë €','Vendi i klinikës (poshtë datës)'].map((x,i)=>{let k=['clinic','doc','address','phone','mail','price','place'][i];return field(x,k,c[k],i===5?'number':'text',i<2)}).join('')+'</div><p><label>'+(c.logo?'<img alt="Logo e ordinancës" style="max-width:160px;max-height:68px" src="'+esc(c.logo)+'"><br>':'')+'Logo PNG ose JPG deri 150 KB<input id=logo type=file accept="image/png,image/jpeg"></label></p><p><label><input type=checkbox name=pay '+(c.pay?'checked':'')+'> Aktivizo pagesat</label></p><button class=main>'+(first?'Regjistro ordinancën':'Ruaj cilësimet')+'</button></form></article>'+(session?(first?'':safety()): '<article><h3>Medora · Demo 0.14</h3><p>Vetëm për prova. Të dhënat lokale janë të paenkriptuara. Përdor emra fiktivë. Mos vendos dokumente reale.</p><p>ICD-10 · '+catalog.icd.length+' hyrje në shqip. Katalogu i çmimeve · '+catalog.med.length+' rreshta. Kontrollo burimin para çdo përdorimi.</p>'+btn('Kopjet rezervë','backups()')+btn('Pastro demonstrimin','resetDemo()')+'</article>')}
 function resetDemo(){if(session)return;if(confirm('Fshiji të gjitha të dhënat lokale të provës, përfshirë draftet?')){db=seed();db.p=[];db.a=[];save();page(0)}}
 async function configure(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target)),f=$('logo').files[0];o.clinic=o.clinic.trim();if(!o.clinic||!o.doc.trim())return tell('Plotëso ordinancën dhe mjekun.');if(f){if(f.size>150000||!['image/png','image/jpeg'].includes(f.type))return tell('Kontrollo formatin dhe madhësinë.');o.logo=await new Promise(ok=>{let r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});let img=new Image();img.src=o.logo;try{await img.decode()}catch{return tell("Logo e pavlefshme")}}Object.assign(db.cfg,o,{pay:!!o.pay});if(session){save();await flush();if(stored&&!first&&tab===7)page(7)}else{if(save())tell('U ruajt');page(7)}}
 function backups(){if(session)return;pop('Kopjet e provës','<p>Të dhënat ruhen në këtë shfletues. Eksporto një kopje JSON përpara se të ndërrosh pajisjen. Skedari nuk është i enkriptuar.</p>'+btn('Shkarko kopjen JSON','download("Medora-"+date(today()).replaceAll("/","-")+".json",JSON.stringify(db))')+'<label>Rikthe nga skedari<input type=file accept=".json" onchange="restoreFile(this)"></label>')}

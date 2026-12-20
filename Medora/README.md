@@ -1,4 +1,4 @@
-# Medora 0.9 · Gjinekologji dhe obstetrikë
+# Medora 0.13 · Gjinekologji dhe obstetrikë
 
 Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
 
@@ -10,7 +10,7 @@ Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues mod
 5. Kopjet eksportojnë JSON të paenkriptuar. Importo vetëm kopjet e tua. Ruajtja lokale i përket shfletuesit, adresës dhe pajisjes aktuale. Një skedë pune në një kohë. Mos përdor të dhëna reale.
 
 ## Ndërtimi opsional me katalogë
-Me Python 3.10+ vendos paketën private Klinika_2026-12-17.zip pranë build.py dhe ekzekuto python build.py. Hap dist/index.html. Verifiko licencat, versionet dhe përkthimet para çdo përdorimi. Mos publiko paketën ose rezultatin me katalogë pa leje. Katalogu i barnave është listë çmimesh, pa kontroll të autorizimit, dozave ose ndërveprimeve. Kërkimi ICD-10 përdor emërtime anglisht dhe vetëm disa shembuj latinisht.
+Me Python 3.10+ dhe PyMuPDF vendos skedarët privatë Klinika_2026-12-17.zip, icdAL.pdf dhe sq_extra.json pranë build.py dhe ekzekuto python build.py. Hap dist/index.html. Verifiko licencat, versionet dhe përkthimet para çdo përdorimi. Mos publiko paketën ose rezultatin me katalogë pa leje. Katalogu i barnave është listë çmimesh, pa kontroll të autorizimit, dozave ose ndërveprimeve. Kërkimi ICD-10 përdor kodet 2019 dhe tituj në shqip nga [INSTAT, botimi 2016](https://www.instat.gov.al/media/5673/icd10-vol1-edition5-2016_alb__ek_31102016.pdf). Titujt e nxjerrë automatikisht dhe përkthimet plotësuese kërkojnë kontroll klinik. Anglishtja mbetet e zgjedhshme. Datat shfaqen dd/mm/yyyy dhe ruhen si ISO për renditje.
 Testet e logjikës me simulim të ndërfaqes përdorin Node 24 dhe komandën node test.cjs ose node test.cjs dist/index.html. Testo veçmas paraqitjen dhe printimin fizik.
 
 ## Ordinanca në Supabase

@@ -1,4 +1,4 @@
-# Medora 0.13 · Gjinekologji dhe obstetrikë
+# Medora 0.14 · Gjinekologji dhe obstetrikë
 
 Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
 
@@ -30,3 +30,14 @@ Raportet e reja obstetrike përfshijnë automatikisht kufizimet e ekografisë dh
 Zgjidh skemën e dokumentuar për përqindjen e zbulimit. Burimi Cochrane CD014715 (2024).
 
 Printo hap dialogun e shfletuesit. Nëse bllokohet, përdor Ctrl+P ose hap raportin veçmas.
+
+## Prova e punës në ordinancë · v0.14
+
+Përdor vetëm paciente fiktive deri në verifikimin teknik dhe të privatësisë. Hape Medora në një pajisje të vetme për ndryshime. Demonstrimi lokal dhe llogaria Supabase janë të ndara.
+
+1. Hyr me llogarinë e ordinancës. Te Cilësimet, aktivizo verifikimin me dy hapa. Skano QR në aplikacionin e autentikimit, shkruaj kodin aktual dhe konfirmo. Mbaje çelësin privat. Verifiko hyrjen e dytë dhe procedurën e rikuperimit të llogarisë para përdorimit klinik.
+2. Regjistro një paciente prove dhe cakto një termin. Krijo një vizitë, ruaj draftin, prit konfirmimin nga Supabase, dil dhe hyr përsëri. Verifiko që teksti dhe data përputhen.
+3. Gjenero raportin A4. Kontrollo emrin, datëlindjen, datën e vizitës dhe diagnozën me burimin përkatës. Provo printimin fizik. Finalizo vetëm raport prove. Verifiko historikun e pacientes dhe regjistro një pagesë prove.
+4. Zgjidh Kopje rezervë. Përdor fjalëkalim unik prej të paktën 14 karakteresh. Ruaje larg skedarit. Shkarko skedarin .medora dhe rihape te Hap kopjen e enkriptuar. Kontrollo pacienten dhe tekstin e vizitës. Leximi nuk zëvendëson bazën e të dhënave. Skedari përmban të dhënat e aplikacionit në pajisje pa llogaritë e hyrjes dhe pa regjistrin e auditimit. Para përdorimit real kërkohet edhe provë rikthimi e bazës në një mjedis të izoluar.
+5. Nëse shfaqet gabim ruajtjeje, mos mbyll faqen. Ruaj një kopje të enkriptuar lokale dhe riprovo pas lidhjes. Në konflikt mes pajisjeve ndal ndryshimet dhe krahaso kopjen lokale me gjendjen e serverit përpara se të vazhdosh. Shmang hyrjen e njëkohshme.
+6. Përpara përdorimit me paciente reale, verifiko qasjet, regjistrimin e veprimeve, sigurinë e pajisjeve, afatet e ruajtjes, përpunimin e të dhënave dhe procedurën e korrigjimit të raporteve. Versioni i provës ende shënon raportet DEMO.

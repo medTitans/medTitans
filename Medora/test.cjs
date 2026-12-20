@@ -4,6 +4,23 @@ let prints=0,window={print(){prints++}},nodes={},document={body:{},querySelector
 assert.ok(fs.readFileSync(process.argv[2]||'index.html','utf8').includes('#sheet .identity,#sheet .medical{display:grid;text-align:center;'))
 let fetch
 eval(source.replace('/*CONFIG*/null','{url:"https://example.invalid",key:"fake"}')+`
+assert.equal(date('2026-01-09'),'09/01/2026')
+assert.equal(isoDate('29/02/2024'),'2024-02-29')
+assert.equal(isoDate('29/02/2025'),'')
+assert.equal(isoDate('31/04/2026'),'')
+assert.equal(datesIn('Kontroll më 1.2.2027'),'Kontroll më 01/02/2027')
+if(catalog.icd.length){
+ assert.equal(catalog.icd.length,10633)
+ assert.equal(new Set(catalog.icd.map(x=>x.split(' ')[0])).size,10633)
+ assert.ok(catalog.icd.every((x,i)=>x.split(' ')[0]===catalog.en[i].split(' ')[0]&&x.split(' · ')[1].length>2))
+ $('filter').focus=()=>{}
+ lookup(4);$('filter').value='N80.1';$('filter').oninput()
+ assert.match(matches[0],/Endometrioza e ovarit/)
+ $('langICD').selectedIndex=1;$('langICD').onchange()
+ assert.match(matches[0],/Endometriosis of ovary/)
+ $('langICD').selectedIndex=0;$('filter').value='O03.0';$('filter').oninput()
+ assert.match(matches[0],/Aborti spontan/)
+}
 for(let i=0;i<8;i++)page(i)
 let patient=db.p[0],pid=patient.id
 start(pid,db.a[0].id)

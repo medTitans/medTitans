@@ -1,4 +1,4 @@
-# Medora 0.14 · Gjinekologji dhe obstetrikë
+# Medora 0.16 · Gjinekologji dhe obstetrikë
 
 Demo teknike vetëm me të dhëna fiktive. Hap index.html në një shfletues modern. Faqja është statike dhe nuk varet nga ChatGPT. Dosja publike nuk përmban kredenciale, konfigurim të llogarisë apo katalogë të palëve të treta. Emrat dhe terminet janë ilustrime të krijuara në hapjen e parë. Nga Cilësimet mund të nisësh një demo bosh.
 
@@ -41,3 +41,13 @@ Përdor vetëm paciente fiktive deri në verifikimin teknik dhe të privatësis�
 4. Zgjidh Kopje rezervë. Përdor fjalëkalim unik prej të paktën 14 karakteresh. Ruaje larg skedarit. Shkarko skedarin .medora dhe rihape te Hap kopjen e enkriptuar. Kontrollo pacienten dhe tekstin e vizitës. Leximi nuk zëvendëson bazën e të dhënave. Skedari përmban të dhënat e aplikacionit në pajisje pa llogaritë e hyrjes dhe pa regjistrin e auditimit. Para përdorimit real kërkohet edhe provë rikthimi e bazës në një mjedis të izoluar.
 5. Nëse shfaqet gabim ruajtjeje, mos mbyll faqen. Ruaj një kopje të enkriptuar lokale dhe riprovo pas lidhjes. Në konflikt mes pajisjeve ndal ndryshimet dhe krahaso kopjen lokale me gjendjen e serverit përpara se të vazhdosh. Shmang hyrjen e njëkohshme.
 6. Përpara përdorimit me paciente reale, verifiko qasjet, regjistrimin e veprimeve, sigurinë e pajisjeve, afatet e ruajtjes, përpunimin e të dhënave dhe procedurën e korrigjimit të raporteve. Versioni i provës ende shënon raportet DEMO.
+
+## Vizitat dhe kontrolli ditor · v0.15
+
+- Shëno Kontroll në vizitë kur është kontroll. Te Sot dhe Terminet shfaqen pacientet unike me vizita të finalizuara, vizitat, kontrollet si nëngrup i tyre dhe arkëtimet. Raportet e mëparshme pa këtë klasifikim nuk hamendësohen. Pagesat e vjetra përdorin datën e vizitës. Regjistri mban shumën aktuale për vizitë, jo një ditar të kësteve të veçanta.
+- Merr nga vizita e kaluar hap rubrikat e raportit më të fundit të finalizuar të pacientes deri në datën e vizitës. Lexo tekstin, zgjidh rubrikat dhe konfirmo zëvendësimin. Nuk merren datat e kontrollit apo dozat pa zgjedhur rubrikën përkatëse. Shenja e kuqe është kujtesë për kontrollin e alergjive. Nuk analizon barnat.
+- Në Obstetrikë vendos ditën e parë të MF. Llogaritja përdor ditët kalendarike deri në vizitë dhe MF plus 280 ditë për një cikël të rregullt 28-ditor. Nuk zëvendëson datimin klinik. Vlerësimi mbetet në ekran. Burimi https://www.ncbi.nlm.nih.gov/books/NBK442018/
+- Te raporti i fundit i finalizuar zgjidh Korrigjo dhe shëno arsyen. Versioni i mëparshëm mbetet në historik. Korrigjimi i finalizuar ka të njëjtën datë vizite dhe të njëjtën pagesë. Për draftin e ri përdoret kartela aktuale.
+- Alt+N hap pacienten e re nga paneli. Ctrl+K hap kërkimin. Ctrl+S ruan draftin. Ctrl+P hap printimin e raportit aktiv. Nëse logoja ende po ngarkohet, prit konfirmimin e faqes A4 dhe shtyp Printo.
+
+TL shfaqet pas MF në formular dhe në raportet e reja obstetrike. Vlera e llogaritur ruhet me finalizimin. Raportet e finalizuara më herët mbeten pa TL.

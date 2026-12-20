@@ -21,6 +21,10 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); v bigint; item jsonb; result jsonb; k text; i text; payload jsonb;
 begin
  if u is null then raise insufficient_privilege; end if;
+ if exists(select 1 from auth.mfa_factors f where f.user_id=u and f.status='verified')
+    and (auth.jwt()->>'aal') is distinct from 'aal2' then
+   raise insufficient_privilege using message='MFA required';
+ end if;
  update medora_private.owners o set account=u from auth.users a
  where a.id=u and a.email_confirmed_at is not null and lower(a.email)=o.email
  and o.account is null and o.enabled;

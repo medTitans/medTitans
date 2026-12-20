@@ -9,6 +9,9 @@ d=[r[6]+' · '+r[8] for r in csv.reader(m.read('icd102019syst_codes.txt').decode
 print(len(d),sum('�' in r for r in d))
 import os
 catalog={'med':[' · '.join([r[2],r[3],r[5],r[6]]) for r in a],'icd':d,'town':sorted(set(r[2] for r in rows('Vendbanimet.csv'))|{'Kijevë','Prishtinë','Malishevë','Pejë','Gjakovë','Drenas','Fushë Kosovë'})}
+from icd_sq import localize,extract
+extra=json.loads(P('sq_extra.json').read_text())
+catalog.update(en=d,icd=localize(d,extract('icdAL.pdf'),extra),extra=list(extra))
 out=P('index.html').read_text().replace('/*DATA*/{icd:[],med:[],town:[]}',json.dumps(catalog,ensure_ascii=False).replace('<',r'\u003c'))
 if P('config.json').exists():out=out.replace('/*CONFIG*/null',P('config.json').read_text())
 P('dist').mkdir(exist_ok=True);P('dist/index.html').write_text(out)
